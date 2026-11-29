@@ -5535,9 +5535,12 @@
           return sub || reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToUint8(VAPID_PUB)});
         });
       }).then(function(sub){
-        return fetch(SB_URL+"/rest/v1/top_push", {method:"POST",
-          headers:sbHead({"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"}),
-          body:JSON.stringify({device_id:deviceId(), membro_id:ME?ME.id:null, sub:sub, atualizado_em:new Date().toISOString()})});
+        /* Por função, e não direto na tabela: a tabela guarda o device_id, que
+           aqui vale como login. Aberta para leitura, quem lesse o device_id de
+           um R5 entrava como ele. A função só grava, e só liga o aviso ao
+           membro se o aparelho for mesmo dele. */
+        return sbRpc("top_push_registrar", {p_device:deviceId(), p_membro:ME?ME.id:null, p_sub:sub})
+          .then(function(r){ if(!r || r.ok !== true) throw new Error("push"); });
       }).then(function(){ toast("🔔 Notificações ativadas!"); atualizarBotaoNotif(); })
         .catch(function(){ toast("❌ Não foi possível ativar."); });
     });
