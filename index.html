@@ -5548,7 +5548,11 @@
   function notificar(alvo, titulo, corpo, exceto){
     return fetch(SB_URL+"/functions/v1/top-notificar", {method:"POST",
       headers:sbHead({"Content-Type":"application/json"}),
-      body:JSON.stringify({alvo:alvo, titulo:titulo, corpo:corpo, url:location.origin+location.pathname, exceto:exceto||null})
+      /* O aparelho vai junto: a função só manda aviso de quem é membro, e só
+         oficial avisa a aliança inteira. Antes qualquer um que soubesse o
+         endereço mandava notificação, com qualquer texto e qualquer link. */
+      body:JSON.stringify({alvo:alvo, titulo:titulo, corpo:corpo, url:location.origin+location.pathname, exceto:exceto||null,
+        membro:ME?ME.id:null, device:deviceId()})
     }).catch(function(){});
   }
 
